@@ -1,0 +1,137 @@
+# Smart Physiotherapy Hand
+
+## Overview
+
+The Smart Physiotherapy Hand is an embedded rehabilitation system designed to assist patients in recovering hand mobility and strength after neurological or musculoskeletal impairments such as stroke or injury. The system provides controlled, repeatable finger movements using electromechanical actuation and integrates a gamified interface to enhance patient engagement.
+
+## Objectives
+
+- Develop an automated hand rehabilitation system
+
+- Enable controlled and repeatable physiotherapy exercises
+
+- Reduce dependence on manual physiotherapy assistance
+
+- Improve patient motivation using a gamified interaction system
+
+## System Architecture
+
+The system consists of three major subsystems:
+
+1. Mechanical actuation unit (hand structure with servo motors)
+
+2. Embedded control unit (microcontroller-based control)
+
+3. User interaction module (gamified interface)
+
+## Hardware Components
+
+- Microcontroller (Arduino or equivalent)
+
+- Servo motors for finger actuation
+
+- Flex sensors (for motion feedback, optional)
+
+- Power supply unit
+
+- Mechanical hand exoskeleton or assistive structure
+
+## Software Components
+
+- Embedded C/C++ (Arduino IDE)
+
+- Serial communication interface
+
+## Working Principle
+
+The microcontroller generates PWM signals to control servo motors attached to individual fingers. These motors produce controlled angular displacement, resulting in finger flexion and extension. The motion sequences are predefined and can be adjusted based on therapy requirements.
+
+Sensor feedback (if implemented) allows monitoring of finger movement and performance metrics.
+
+## Gamified Interface
+
+A gamified user interface is integrated to improve patient participation and adherence to therapy. The interface converts physical hand movements into interactive tasks such as:
+
+- Target-based motion exercises
+
+- Score-based repetition tracking
+
+- Visual feedback for correct movement execution
+
+The interface can be implemented using a PC or mobile application connected via serial or wireless communication. Real-time data from the microcontroller is used to update the game state, providing immediate feedback and progress tracking.
+
+## Circuit Description
+
+- Servo motors are connected to PWM-capable pins of the microcontroller
+
+- Power is supplied through a regulated DC source
+
+- Sensors (if used) are interfaced through analog input pins
+
+- Communication is established via USB or wireless module
+
+## Implementation
+
+1. Design and fabricate the mechanical hand structure
+
+2. Mount servo motors for each finger joint
+
+3. Interface motors with the microcontroller
+
+4. Develop embedded control program
+
+5. Integrate communication with gamified interface
+
+6. Perform calibration and testing
+
+## Results
+
+- Achieved controlled and repeatable finger movements
+
+- Demonstrated synchronized actuation across multiple fingers
+
+- Improved user engagement through gamified interaction
+
+- System shows potential for effective rehabilitation support
+
+## Applications
+
+- Stroke rehabilitation
+
+- Post-operative physiotherapy
+
+- Neuromuscular disorder therapy
+
+- Home-based rehabilitation systems
+
+## Advantages
+
+- Low-cost rehabilitation solution
+
+- Automated and consistent exercise routines
+
+- Enhanced patient engagement through gamification
+
+- Portable and scalable design
+
+## Limitations
+
+- Limited adaptability to different hand sizes without redesign
+
+- Requires continuous power supply
+
+- Limited precision without advanced sensors
+
+## Future Scope
+
+- Integration with IoT for remote monitoring
+
+- AI-based adaptive therapy algorithms
+
+- Advanced sensor integration for real-time feedback
+
+- Mobile application development for improved accessibility
+
+## License
+
+This project is intended for academic and research purposes.
