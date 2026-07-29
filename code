@@ -1,0 +1,96 @@
+#include <WiFi.h>
+#include <WebSocketsClient.h>
+#include <ArduinoJson.h>
+#include <Wire.h>
+
+const char* ssid = "afsall's"; 
+const char* password = "1234567890";
+
+// 🟢 Use the Hostname only (no https://)
+const char* websocket_host = "sewa-o947.onrender.com"; 
+
+WebSocketsClient webSocket;
+
+// Pin Definitions for TKM Glove Prototype
+const int THUMB_PIN  = 34; 
+const int INDEX_PIN  = 33; 
+const int MIDDLE_PIN = 32;
+const int RING_PIN   = 35; 
+const int PINKY_PIN  = 39; 
+const int MPU_ADDR   = 0x68;
+
+void webSocketEvent(WStype_t type, uint8_t * payload, size_t length) {
+  if (type == WStype_CONNECTED) {
+    Serial.println("✅ Connected to SEWA Cloud Relay!");
+  } else if (type == WStype_DISCONNECTED) {
+    Serial.println("❌ Disconnected from Relay.");
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22);
+  Wire.setClock(400000); 
+  
+  // Wake up MPU6050
+  Wire.beginTransmission(MPU_ADDR);
+  Wire.write(0x6B); 
+  Wire.write(0);
+  Wire.endTransmission(true);
+  
+  analogReadResolution(12);
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(200);
+    Serial.print(".");
+  }
+  Serial.println("\n✅ Wi-Fi Connected!");
+
+  // 🟢 Connect via SSL (Port 443) for Render
+  webSocket.beginSSL(websocket_host, 443, "/glove");
+  webSocket.onEvent(webSocketEvent);
+  webSocket.setReconnectInterval(5000); 
+}
+
+void loop() {
+  webSocket.loop(); 
+
+  static unsigned long lastUpdate = 0;
+  if (millis() - lastUpdate >= 100) { 
+    lastUpdate = millis();
+
+    // Map analog sensors to 0-100 for the Flutter UI
+    int t = map(analogRead(THUMB_PIN), 0, 4095, 0, 100); 
+    int i = map(analogRead(INDEX_PIN), 0, 4095, 0, 100);
+    int m = map(analogRead(MIDDLE_PIN), 0, 4095, 0, 100); 
+    int r = map(analogRead(RING_PIN), 0, 4095, 0, 100);
+    int p = map(analogRead(PINKY_PIN), 0, 4095, 0, 100);
+
+    // Read MPU6050
+    Wire.beginTransmission(MPU_ADDR);
+    Wire.write(0x3B); 
+    Wire.endTransmission(false);
+    Wire.requestFrom(MPU_ADDR, 6, true); 
+
+    int16_t ax = (Wire.read() << 8 | Wire.read());
+    int16_t ay = (Wire.read() << 8 | Wire.read());
+    int16_t az = (Wire.read() << 8 | Wire.read());
+
+    // 🟢 GATEKEEPER PAYLOAD
+    StaticJsonDocument<256> doc;
+    doc["protocol"] = "SEWA_GLOVE_V1";       // 🛡️ Required for Server relay
+    doc["deviceId"] = "GLOVE_KIRAN";       // 🛡️ Must match assigned ID in Admin App
+    
+    doc["t"] = t; doc["i"] = i; doc["m"] = m;
+    doc["r"] = r; doc["p"] = p;
+    doc["ax"] = ax; doc["ay"] = ay; doc["az"] = az;
+
+    String jsonString;
+    serializeJson(doc, jsonString);
+
+    // Stream to Node.js
+    webSocket.sendTXT(jsonString);
+    Serial.println(jsonString); 
+  }
+}
